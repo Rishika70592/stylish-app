@@ -1,14 +1,16 @@
 import 'package:e_commerce_app/confirm_page.dart';
+import 'package:e_commerce_app/services/auth_services.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+// import 'package:firebase_auth/firebase_auth.dart';
+// import 'package:cloud_firestore/cloud_firestore.dart';
 
 class AccountController extends GetxController {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final nameController = TextEditingController();
+  final usernameController = TextEditingController();
   final confirmPasswordController = TextEditingController();
   final phonenumberController = TextEditingController();
   final formkey2 = GlobalKey<FormState>();
@@ -16,8 +18,8 @@ class AccountController extends GetxController {
   final isConfirmPasswordHidden = true.obs;
 //
 
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  // final FirebaseAuth _auth = FirebaseAuth.instance;
+  // final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   get isLoading => null;
 
@@ -33,24 +35,50 @@ class AccountController extends GetxController {
     isPasswordHidden.value = !isPasswordHidden.value;
   }
 
-  void createAccount() async {
-    //
-    if (formkey2.currentState!.validate()) {
-      UserCredential userCredential =
-          await _auth.createUserWithEmailAndPassword(
-        email: emailController.text.trim(),
-        password: passwordController.text.trim(),
-      );
-      await _firestore.collection("users").doc(userCredential.user!.uid).set({
-        'name': nameController.text.trim(),
-        'email': emailController.text.trim(),
-        'phone': phonenumberController.text.trim(),
-        'uid': userCredential.user!.uid,
-      });
+  // void createAccount() async {
+  //   //
+  //   if (formkey2.currentState!.validate()) {
+  //     UserCredential userCredential =
+  //         await _auth.createUserWithEmailAndPassword(
+  //       email: emailController.text.trim(),
+  //       password: passwordController.text.trim(),
+  //     );
+  //     await _firestore.collection("users").doc(userCredential.user!.uid).set({
+  //       'name': nameController.text.trim(),
+  //       'email': emailController.text.trim(),
+  //       'phone': phonenumberController.text.trim(),
+  //       'uid': userCredential.user!.uid,
+  //     });
 
-      Get.snackbar("Account", "Account Created Successfully",
-          snackPosition: SnackPosition.BOTTOM);
-      Get.to(() => ConfirmPage());
+  //     Get.snackbar("Account", "Account Created Successfully",
+  //         snackPosition: SnackPosition.BOTTOM);
+  //     Get.to(() => ConfirmPage());
+  //   }
+  // }
+  void createAccount() async {
+    if (formkey2.currentState!.validate()) {
+      var response = await AuthService.register(
+          nameController.text.trim(),
+          emailController.text.trim(),
+          passwordController.text.trim(),
+          phonenumberController.text.trim(),
+          usernameController.text.trim());
+
+      if (response["success"] == true) {
+        Get.snackbar(
+          "Account",
+          "Account Created Successfully",
+          snackPosition: SnackPosition.BOTTOM,
+        );
+
+        Get.to(() => ConfirmPage());
+      } else {
+        Get.snackbar(
+          "Error",
+          response["message"],
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
     }
   }
 }
@@ -135,6 +163,30 @@ class CreateAccountPage extends StatelessWidget {
                         height: 20,
                       ),
                       TextFormField(
+                        controller: controller.usernameController,
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(5)),
+                          prefixIcon: Icon(
+                            Icons.email,
+                            color: Colors.grey,
+                          ),
+                          label: Text(
+                            "Username",
+                            style: TextStyle(color: Colors.grey),
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter username';
+                          }
+                          return null;
+                        },
+                      ),
+                      SizedBox(
+                        height: 20,
+                      ),
+                      TextFormField(
                         controller: controller.emailController,
                         decoration: InputDecoration(
                           border: OutlineInputBorder(
@@ -144,7 +196,7 @@ class CreateAccountPage extends StatelessWidget {
                             color: Colors.grey,
                           ),
                           label: Text(
-                            "Username or Email",
+                            "Email",
                             style: TextStyle(color: Colors.grey),
                           ),
                         ),
@@ -245,7 +297,7 @@ class CreateAccountPage extends StatelessWidget {
                                     borderRadius: BorderRadius.zero)),
                             onPressed: () async => controller.createAccount(),
                             child: Text(
-                              "Create Acoount",
+                              "Create Account",
                               style: TextStyle(color: Colors.white),
                             )),
                       )
