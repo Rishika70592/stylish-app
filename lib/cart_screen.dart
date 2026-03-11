@@ -1,0 +1,100 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:e_commerce_app/checkout_screen.dart';
+import 'package:e_commerce_app/controller/cart_controller.dart';
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+class CartScreen extends StatelessWidget {
+  CartScreen({super.key});
+
+  final CartController cartController = Get.find();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        title: const Text(
+          "My Cart",
+          style: TextStyle(fontSize: 20),
+        ),
+      ),
+      body: Obx(() {
+        if (cartController.cartItems.isEmpty) {
+          return const Center(child: Text("Your cart is empty 😕"));
+        }
+
+        return Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                itemCount: cartController.cartItems.length,
+                itemBuilder: (_, index) {
+                  final item = cartController.cartItems[index];
+                  return ListTile(
+                    leading: Image.memory(
+                        item['image'] is Uint8List
+                            ? item['image']
+                            : Uint8List.fromList(
+                                const Base64Decoder().convert(item['image'])),
+                        width: 60),
+                    title: Text(item['title']),
+                    subtitle: Text("₹${item['price']} x 1"),
+                    trailing: Column(
+                      children: [
+                        IconButton(
+                            icon: const Icon(Icons.delete, color: Colors.red),
+                            onPressed: () {
+                              cartController.removeFromCart(item);
+                              ;
+                            }),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      const Text("Total:",
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold)),
+                      const Spacer(),
+                      Text("₹${cartController.totalPrice.toStringAsFixed(2)}",
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Get.to(() => CheckoutScreen());
+                      },
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: Color.fromARGB(255, 237, 47, 110)),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                        child: Text("Checkout",
+                            style:
+                                TextStyle(fontSize: 16, color: Colors.white)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+}
