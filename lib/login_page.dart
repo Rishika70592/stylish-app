@@ -4,9 +4,10 @@ import 'package:e_commerce_app/home_page.dart';
 import 'package:e_commerce_app/sign_up_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
+import 'package:e_commerce_app/services/auth_services.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginController extends GetxController {
   final emailController = TextEditingController();
@@ -42,25 +43,49 @@ class LoginController extends GetxController {
     return await FirebaseAuth.instance.signInWithCredential(credential);
   }
 
-  void Login() async {
+  // void Login() async {
+  //   if (formkey.currentState!.validate()) {
+  //     try {
+  //       await _auth.signInWithEmailAndPassword(
+  //         email: emailController.text.trim(),
+  //         password: passwordController.text.trim(),
+  //       );
+
+  //       Get.snackbar("Login", "Logged in successfully",
+  //           snackPosition: SnackPosition.BOTTOM);
+  //       Get.off(() => HomePage());
+  //     } on FirebaseAuthException catch (e) {
+  //       print("FirebaseAuthException: ${e.code} - ${e.message}");
+  //       Get.snackbar("Login Failed", e.message ?? "Authentication failed",
+  //           snackPosition: SnackPosition.BOTTOM);
+  //     } catch (e) {
+  //       print("Unexpected error: $e");
+  //       Get.snackbar("Error", "An unexpected error occurred",
+  //           snackPosition: SnackPosition.BOTTOM);
+  //     }
+  //   }
+  // }
+
+  void login() async {
     if (formkey.currentState!.validate()) {
       try {
-        await _auth.signInWithEmailAndPassword(
-          email: emailController.text.trim(),
-          password: passwordController.text.trim(),
+        var response = await AuthService.loginUser(
+          emailController.text.trim(),
+          passwordController.text.trim(),
         );
 
-        Get.snackbar("Login", "Logged in successfully",
-            snackPosition: SnackPosition.BOTTOM);
-        Get.off(() => HomePage());
-      } on FirebaseAuthException catch (e) {
-        print("FirebaseAuthException: ${e.code} - ${e.message}");
-        Get.snackbar("Login Failed", e.message ?? "Authentication failed",
-            snackPosition: SnackPosition.BOTTOM);
+        if (response["success"] == true) {
+          SharedPreferences prefs = await SharedPreferences.getInstance();
+          await prefs.setString("token", response["token"]);
+
+          Get.snackbar("Login", "Logged in successfully");
+
+          Get.off(() => HomePage());
+        } else {
+          Get.snackbar("Login Failed", response["message"]);
+        }
       } catch (e) {
-        print("Unexpected error: $e");
-        Get.snackbar("Error", "An unexpected error occurred",
-            snackPosition: SnackPosition.BOTTOM);
+        Get.snackbar("Error", e.toString());
       }
     }
   }
@@ -199,7 +224,7 @@ class LoginPage extends StatelessWidget {
                                     Color.fromARGB(255, 237, 47, 110),
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.zero)),
-                            onPressed: controller.Login,
+                            onPressed: controller.login,
                             child: Text(
                               "Login",
                               style: TextStyle(color: Colors.white),
