@@ -28,8 +28,8 @@ class ProductDetailsScreen extends StatelessWidget {
 
     print("Product passes: $product");
 
-    final String title = product['title']?.toString() ?? 'Untitled';
-    final String base64Image = product['image']?.toString() ?? '';
+    final String title = product['name']?.toString() ?? 'Untitled';
+    //final String base64Image = product['image']?.toString() ?? '';
     final dynamic rawPrice = product['price'];
     final double price = rawPrice is int
         ? rawPrice.toDouble()
@@ -41,12 +41,12 @@ class ProductDetailsScreen extends StatelessWidget {
 
     final String size = product['size']?.toString() ?? 'Free';
     //
-    Uint8List imageBytes;
-    try {
-      imageBytes = base64Decode(base64Image);
-    } catch (_) {
-      imageBytes = Uint8List(0);
-    }
+    // Uint8List imageBytes;
+    // try {
+    //   imageBytes = base64Decode(base64Image);
+    // } catch (_) {
+    //   imageBytes = Uint8List(0);
+    // }
     // Color color;
     // try {
     //   color = Color(int.parse(hexColor.replaceAll('#', '0xFF')));
@@ -59,7 +59,9 @@ class ProductDetailsScreen extends StatelessWidget {
       appBar: AppBar(
         actions: [
           Obx(() {
-            final isWished = wishlistController.isInWishlist(title);
+            final String productName =
+                product['name']?.toString() ?? 'Untitled';
+            final isWished = wishlistController.isInWishlist(productName);
             return IconButton(
               icon: Icon(
                 isWished ? Icons.favorite : Icons.favorite_border,
@@ -84,7 +86,7 @@ class ProductDetailsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Image.memory(imageBytes, height: 450, width: double.infinity),
+              buildProductImage(product['image'] ?? ''),
               const SizedBox(height: 16),
               Text(title,
                   style: const TextStyle(
@@ -203,6 +205,35 @@ class ProductDetailsScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+Widget buildProductImage(String image) {
+  if (image.startsWith("data:image")) {
+    // Base64 image
+    final base64Str = image.split(',')[1];
+    final bytes = base64Decode(base64Str);
+    return Image.memory(
+      bytes,
+      height: 450,
+      width: double.infinity,
+      fit: BoxFit.cover,
+    );
+  } else {
+    // URL image
+    return Image.network(
+      "https://stylish-api-89my.onrender.com/uploads/$image",
+      height: 450,
+      width: double.infinity,
+      fit: BoxFit.cover,
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+        return const Center(child: CircularProgressIndicator());
+      },
+      errorBuilder: (context, error, stackTrace) {
+        return const Icon(Icons.image_not_supported, size: 100);
+      },
     );
   }
 }

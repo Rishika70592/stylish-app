@@ -22,7 +22,7 @@ class HomePageController extends GetxController {
   var products = [].obs;
   var isLoading = true.obs;
 
-  final String baseUrl = "https://stylish-api-89my.onrender.com";
+  final String baseUrl = "https://stylish-api-89my.onrender.com/v1";
 
   @override
   void onInit() {
@@ -264,19 +264,20 @@ class HomePage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: Image.network(
-                              "https://stylish-api-89my.onrender.com/uploads/${product["image"]}",
-                              fit: BoxFit.cover,
-                              loadingBuilder:
-                                  (context, child, loadingProgress) {
-                                if (loadingProgress == null) return child;
-                                return const Center(
-                                    child: CircularProgressIndicator());
-                              },
-                              errorBuilder: (context, error, stackTrace) {
-                                return const Icon(Icons.image_not_supported);
-                              },
-                            ),
+                            child: buildProductImage(product["image"] ?? ""),
+                            // child: Image.network(
+                            //   "https://stylish-api-89my.onrender.com/uploads/${product["image"]}",
+                            //   fit: BoxFit.cover,
+                            //   loadingBuilder:
+                            //       (context, child, loadingProgress) {
+                            //     if (loadingProgress == null) return child;
+                            //     return const Center(
+                            //         child: CircularProgressIndicator());
+                            //   },
+                            //   errorBuilder: (context, error, stackTrace) {
+                            //     return const Icon(Icons.image_not_supported);
+                            //   },
+                            // ),
                           ),
                           const SizedBox(height: 8),
                           Text(product["name"] ?? "",
@@ -428,6 +429,31 @@ class HomePage extends StatelessWidget {
               icon: Icon(Icons.person_outline), label: "Account"),
         ],
       ),
+    );
+  }
+}
+
+Widget buildProductImage(String image) {
+  if (image.startsWith("data:image")) {
+    // Base64 image
+    final base64Str = image.split(',')[1];
+    final bytes = base64Decode(base64Str);
+    return Image.memory(
+      bytes,
+      fit: BoxFit.cover,
+    );
+  } else {
+    // URL image
+    return Image.network(
+      "https://stylish-api-89my.onrender.com/uploads/$image",
+      fit: BoxFit.cover,
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+        return const Center(child: CircularProgressIndicator());
+      },
+      errorBuilder: (context, error, stackTrace) {
+        return const Icon(Icons.image_not_supported);
+      },
     );
   }
 }

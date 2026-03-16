@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CartService {
-  static const String baseUrl = "https://stylish-api-89my.onrender.com";
+  static const String baseUrl = "https://stylish-api-89my.onrender.com/v1";
 
   static Future addToCart(String productId, int quantity) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();

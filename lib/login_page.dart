@@ -67,26 +67,45 @@ class LoginController extends GetxController {
   // }
 
   void login() async {
-    if (formkey.currentState!.validate()) {
-      try {
-        var response = await AuthService.loginUser(
-          emailController.text.trim(),
-          passwordController.text.trim(),
+    if (!formkey.currentState!.validate()) return;
+
+    try {
+      // Call your updated API
+      var response = await AuthService.loginUser(
+        emailController.text.trim(),
+        passwordController.text.trim(),
+      );
+
+      print("Login Response: $response"); // DEBUG: See the backend response
+
+      if (response["success"] == true) {
+        // Save token locally
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setString("token", response["token"]);
+
+        Get.snackbar(
+          "Login",
+          "Logged in successfully",
+          snackPosition: SnackPosition.BOTTOM,
         );
 
-        if (response["success"] == true) {
-          SharedPreferences prefs = await SharedPreferences.getInstance();
-          await prefs.setString("token", response["token"]);
-
-          Get.snackbar("Login", "Logged in successfully");
-
-          Get.off(() => HomePage());
-        } else {
-          Get.snackbar("Login Failed", response["message"]);
-        }
-      } catch (e) {
-        Get.snackbar("Error", e.toString());
+        // Navigate to Home
+        Get.off(() => HomePage());
+      } else {
+        // Show backend error message
+        Get.snackbar(
+          "Login Failed",
+          response["message"] ?? "Unknown error",
+          snackPosition: SnackPosition.BOTTOM,
+        );
       }
+    } catch (e) {
+      // Catch any network or parsing errors
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+      );
     }
   }
 

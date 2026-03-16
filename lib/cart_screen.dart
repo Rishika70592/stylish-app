@@ -35,20 +35,22 @@ class CartScreen extends StatelessWidget {
                 itemBuilder: (_, index) {
                   final item = cartController.cartItems[index];
                   return ListTile(
-                    leading: Image.memory(
-                        item['image'] is Uint8List
-                            ? item['image']
-                            : Uint8List.fromList(
-                                const Base64Decoder().convert(item['image'])),
-                        width: 60),
-                    title: Text(item['title']),
+                    // leading: Image.memory(
+                    //     item['image'] is Uint8List
+                    //         ? item['image']
+                    //         : Uint8List.fromList(
+                    //             const Base64Decoder().convert(item['image'])),
+                    //     width: 60),
+                    leading: const Icon(Icons.favorite,
+                        size: 40, color: Colors.pinkAccent),
+                    title: Text(item['name']),
                     subtitle: Text("₹${item['price']} x 1"),
                     trailing: Column(
                       children: [
                         IconButton(
                             icon: const Icon(Icons.delete, color: Colors.red),
                             onPressed: () {
-                              cartController.removeFromCart(item);
+                              cartController.removeFromCart(item["cartItemId"]);
                               ;
                             }),
                       ],
@@ -67,7 +69,8 @@ class CartScreen extends StatelessWidget {
                           style: TextStyle(
                               fontSize: 18, fontWeight: FontWeight.bold)),
                       const Spacer(),
-                      Text("₹${cartController.totalPrice.toStringAsFixed(2)}",
+                      Text(
+                          "₹${cartController.totalAmount.value.toStringAsFixed(2)}",
                           style: const TextStyle(
                               fontSize: 18, fontWeight: FontWeight.bold)),
                     ],

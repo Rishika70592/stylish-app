@@ -58,11 +58,11 @@ class AccountController extends GetxController {
   void createAccount() async {
     if (formkey2.currentState!.validate()) {
       var response = await AuthService.register(
-          nameController.text.trim(),
-          emailController.text.trim(),
-          passwordController.text.trim(),
-          phonenumberController.text.trim(),
-          usernameController.text.trim());
+          nameController.text.trim(), // name
+          usernameController.text.trim(), // username
+          emailController.text.trim(), // email
+          passwordController.text.trim(), // password
+          phonenumberController.text.trim());
 
       if (response["success"] == true) {
         Get.snackbar(

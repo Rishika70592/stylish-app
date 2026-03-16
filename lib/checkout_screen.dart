@@ -21,7 +21,7 @@ class CheckoutScreen extends StatelessWidget {
 
   void applyPromoCode() {
     final code = promoController.text.trim().toLowerCase();
-    final total = cartController.totalPrice;
+    final total = cartController.totalAmount;
 
     if (code == "save10") {
       discount.value = total * 0.10;
@@ -79,7 +79,7 @@ class CheckoutScreen extends StatelessWidget {
                                   : Uint8List.fromList(const Base64Decoder()
                                       .convert(item['image'])),
                               width: 60),
-                          title: Text(item['title'] ?? ''),
+                          title: Text(item['name'] ?? ''),
                           subtitle: Text("Qty: $quantity"),
                           trailing:
                               Text("₹${(price * quantity).toStringAsFixed(2)}"),
@@ -151,7 +151,7 @@ class CheckoutScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Obx(() {
-                      final total = cartController.totalPrice;
+                      final total = cartController.totalAmount;
                       final finalAmount =
                           (total - discount.value).clamp(0, double.infinity);
 
