@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:e_commerce_app/controller/category_controller.dart';
 import 'package:e_commerce_app/product_detail.dart';
 import 'package:flutter/material.dart';
@@ -85,7 +82,6 @@ class CategoryPage extends StatelessWidget {
                 itemCount: controller.products.length,
                 itemBuilder: (context, index) {
                   final product = controller.products[index];
-                  Uint8List imageBytes = base64Decode(product['image']);
 
                   return GestureDetector(
                     onTap: () {
@@ -104,12 +100,11 @@ class CategoryPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: Image.memory(
-                              imageBytes,
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                            ),
-                          ),
+                              child: Image.network(
+                            "https://stylish-api-89my.onrender.com/uploads/${product['image']}",
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                          )),
                           const SizedBox(height: 8),
                           Text(product["title"] ?? "",
                               style: const TextStyle(

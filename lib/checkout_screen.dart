@@ -73,12 +73,15 @@ class CheckoutScreen extends StatelessWidget {
                         final price = (item['price'] as num?) ?? 0;
 
                         return ListTile(
-                          leading: Image.memory(
-                              item['image'] is Uint8List
-                                  ? item['image']
-                                  : Uint8List.fromList(const Base64Decoder()
-                                      .convert(item['image'])),
-                              width: 60),
+                          leading: const Icon(Icons.favorite,
+                              size: 40, color: Colors.pinkAccent),
+
+                          // Image.memory(
+                          //     item['image'] is Uint8List
+                          //         ? item['image']
+                          //         : Uint8List.fromList(const Base64Decoder()
+                          //             .convert(item['image'])),
+                          //     width: 60),
                           title: Text(item['name'] ?? ''),
                           subtitle: Text("Qty: $quantity"),
                           trailing:

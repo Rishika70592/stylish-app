@@ -1,13 +1,10 @@
 import 'package:get/get.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../services/user_service.dart';
 
 class ProfileController extends GetxController {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-
-  RxBool isLoading = true.obs;
-  RxMap<String, dynamic> userData = <String, dynamic>{}.obs;
+  var isLoading = true.obs;
+  var userData = <String, dynamic>{}.obs;
+  String? token; // store JWT token here
 
   @override
   void onInit() {
@@ -15,50 +12,44 @@ class ProfileController extends GetxController {
     fetchUserData();
   }
 
-  void fetchUserData() async {
+  Future<void> fetchUserData() async {
+    if (token == null) {
+      userData.value = {};
+      return;
+    }
+
     isLoading.value = true;
     try {
-      final user = _auth.currentUser;
-      if (user != null) {
-        final doc = await _firestore.collection('users').doc(user.uid).get();
-        if (doc.exists && doc.data() != null) {
-          userData.value = doc.data()!;
-        } else {
-          userData.value = {};
-          Get.snackbar("Error", "User data not found.");
-        }
-      }
+      final data = await UserService.getProfile(token!);
+      userData.value = data;
     } catch (e) {
-      Get.snackbar("Error", "Failed to fetch profile data");
+      Get.snackbar("Error", "Failed to load user data");
     } finally {
       isLoading.value = false;
     }
   }
 
-  void logout() async {
-    await _auth.signOut();
-    Get.offAllNamed('/login'); // Replace with your login route
-  }
+  Future<void> updateProfile(String name, String mobile) async {
+    if (token == null) return;
 
-  void updateProfile({
-    required String name,
-    required String email,
-    required String phone,
-  }) async {
-    final user = _auth.currentUser;
-    if (user != null) {
-      try {
-        await _firestore.collection('users').doc(user.uid).update({
-          'name': name,
-          'email': email,
-          'phone': phone,
-        });
-        Get.back(); // Go back to ProfilePage
-        fetchUserData(); // Refresh data
+    isLoading.value = true;
+    try {
+      final success = await UserService.updateProfile(
+        token: token!,
+        name: name,
+        mobile: mobile,
+      );
+
+      if (success) {
         Get.snackbar("Success", "Profile updated");
-      } catch (e) {
+        fetchUserData();
+      } else {
         Get.snackbar("Error", "Failed to update profile");
       }
+    } catch (e) {
+      Get.snackbar("Error", "Failed to update profile");
+    } finally {
+      isLoading.value = false;
     }
   }
 }
