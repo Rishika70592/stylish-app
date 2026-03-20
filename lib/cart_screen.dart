@@ -1,4 +1,4 @@
-
+import 'dart:convert';
 
 import 'package:e_commerce_app/checkout_screen.dart';
 import 'package:e_commerce_app/controller/cart_controller.dart';
@@ -97,6 +97,34 @@ class CartScreen extends StatelessWidget {
           ],
         );
       }),
+    );
+  }
+}
+
+Widget buildProductImage(String image) {
+  if (image.startsWith("data:image")) {
+    // Base64 image
+    final base64Str = image.split(',')[1];
+    final bytes = base64Decode(base64Str);
+    return Image.memory(
+      bytes,
+      height: 60,
+      width: double.infinity,
+      fit: BoxFit.cover,
+    );
+  } else {
+    return Image.network(
+      "https://stylish-api-89my.onrender.com/uploads/$image",
+      height: 60,
+      width: double.infinity,
+      fit: BoxFit.cover,
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+        return const Center(child: CircularProgressIndicator());
+      },
+      errorBuilder: (context, error, stackTrace) {
+        return const Icon(Icons.image_not_supported, size: 100);
+      },
     );
   }
 }

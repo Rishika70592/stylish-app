@@ -1,51 +1,45 @@
 import 'package:get/get.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import '../services/user_service.dart';
 
 class EditProfileController extends GetxController {
   RxString name = ''.obs;
   RxString phone = ''.obs;
-  RxList<String> addresses = <String>[].obs;
-  RxString selectedAddress = ''.obs;
-  TextEditingController newAddressController = TextEditingController();
+  TextEditingController nameController = TextEditingController();
+  TextEditingController phoneController = TextEditingController();
   RxBool isSaving = false.obs;
 
-  final _auth = FirebaseAuth.instance;
-  final _firestore = FirebaseFirestore.instance;
+  String? token;
 
-  void initialize(Map<String, dynamic> userData) {
+  void initialize(Map<String, dynamic> userData, String? authToken) {
     name.value = userData['name'] ?? '';
     phone.value = userData['phone'] ?? '';
-    addresses.value = (userData['addresses'] != null)
-        ? List<String>.from(userData['addresses'])
-        : <String>[];
+    nameController.text = name.value;
+    phoneController.text = phone.value;
+    token = authToken;
   }
 
-  void addAddress() {
-    final newAddr = newAddressController.text.trim();
-    if (newAddr.isEmpty) return;
-    addresses.add(newAddr);
-    newAddressController.clear();
-  }
+  Future<void> saveProfile() async {
+    if (token == null) {
+      Get.snackbar("Error", "Token not found");
+      return;
+    }
 
-  void removeAddress(String addr) {
-    addresses.remove(addr);
-  }
-
-  void saveProfile() async {
-    final uid = _auth.currentUser?.uid;
-    if (uid == null) return;
     isSaving.value = true;
 
     try {
-      await _firestore.collection('users').doc(uid).update({
-        'name': name.value,
-        'phone': phone.value,
-        'addresses': addresses.toList(),
-      });
+      final success = await UserService.updateProfile(
+        token: token!,
+        name: nameController.text.trim(),
+        mobile: phoneController.text.trim(),
+      );
 
-      Get.back(result: true); // Indicates successful save
+      if (success) {
+        Get.back(result: true);
+        Get.snackbar("Success", "Profile updated successfully");
+      } else {
+        Get.snackbar("Error", "Failed to update profile");
+      }
     } catch (e) {
       Get.snackbar("Error", "Failed to update profile: $e");
     } finally {

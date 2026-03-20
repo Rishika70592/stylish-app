@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:e_commerce_app/controller/cart_controller.dart';
 import 'package:e_commerce_app/controller/profile_controller.dart';
 import 'package:e_commerce_app/order_screen.dart';
@@ -214,7 +211,6 @@ class CheckoutScreen extends StatelessWidget {
                             return;
                           }
 
-                          // Use the selected address for order processing
                           print("Selected Address: ${selectedAddress.value}");
                           Get.to(OrderConfirmPage());
                           Get.snackbar("Order Placed",

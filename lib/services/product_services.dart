@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ProductService {
   static const String baseUrl = "https://stylish-api-89my.onrender.com/v1";
@@ -42,32 +43,38 @@ class ProductService {
     required String category,
     required File imageFile,
   }) async {
-    var request = http.MultipartRequest(
-      "POST",
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString("token") ?? "";
+
+    final bytes = await imageFile.readAsBytes();
+    final base64Image = "data:image/jpeg;base64,${base64Encode(bytes)}";
+
+    final body = {
+      "name": name,
+      "price": price,
+      "size": size,
+      "color": color,
+      "description": description,
+      "category": category,
+      "image": base64Image,
+    };
+
+    final response = await http.post(
       Uri.parse("$baseUrl/products"),
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $token",
+      },
+      body: jsonEncode(body),
     );
 
-    request.fields["name"] = name;
-    request.fields["price"] = price;
-    request.fields["size"] = size;
-    request.fields["color"] = color;
-    request.fields["description"] = description;
-    request.fields["category"] = category;
-
-    request.files.add(
-      await http.MultipartFile.fromPath(
-        "image",
-        imageFile.path,
-      ),
-    );
-
-    var response = await request.send();
+    print("Response Body: ${response.body}");
 
     if (response.statusCode == 200 || response.statusCode == 201) {
-      final responseData = await response.stream.bytesToString();
-      return jsonDecode(responseData);
+      return jsonDecode(response.body);
     } else {
-      throw Exception("Failed to add product");
+      throw Exception(
+          "Failed to add product. Status code: ${response.statusCode}");
     }
   }
 }

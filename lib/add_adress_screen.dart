@@ -16,7 +16,6 @@ class AddAddressScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            // Form to add new address
             Form(
               key: controller.formKey,
               child: Column(
@@ -88,7 +87,7 @@ class AddAddressScreen extends StatelessWidget {
             ),
             SizedBox(height: 20),
 
-            // List of addresses
+            // List
             Expanded(
               child: Obx(
                 () => controller.isLoading.value && controller.addresses.isEmpty

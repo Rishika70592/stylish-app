@@ -265,19 +265,6 @@ class HomePage extends StatelessWidget {
                         children: [
                           Expanded(
                             child: buildProductImage(product["image"] ?? ""),
-                            // child: Image.network(
-                            //   "https://stylish-api-89my.onrender.com/uploads/${product["image"]}",
-                            //   fit: BoxFit.cover,
-                            //   loadingBuilder:
-                            //       (context, child, loadingProgress) {
-                            //     if (loadingProgress == null) return child;
-                            //     return const Center(
-                            //         child: CircularProgressIndicator());
-                            //   },
-                            //   errorBuilder: (context, error, stackTrace) {
-                            //     return const Icon(Icons.image_not_supported);
-                            //   },
-                            // ),
                           ),
                           const SizedBox(height: 8),
                           Text(product["name"] ?? "",
@@ -293,114 +280,6 @@ class HomePage extends StatelessWidget {
                 },
               );
             })
-            // StreamBuilder<QuerySnapshot>(
-            //   stream:
-            //       FirebaseFirestore.instance.collection('products').snapshots(),
-            //   builder: (context, snapshot) {
-            //     if (!snapshot.hasData) {
-            //       return Center(
-            //         child: CircularProgressIndicator(),
-            //       );
-            //     }
-
-            //     final filtered = snapshot.data!.docs.where((doc) {
-            //       final data = doc.data() as Map<String, dynamic>;
-
-            //       final title = data['title']?.toString().toLowerCase() ?? '';
-            //       return title.contains(controller.searchQuery.value);
-            //     }).toList();
-            //     if (filtered.isEmpty) {
-            //       return const Padding(
-            //         padding: EdgeInsets.symmetric(vertical: 20),
-            //         child: Center(
-            //           child: Text("No matching products found"),
-            //         ),
-            //       );
-            //     }
-            //     return GridView.builder(
-            //       shrinkWrap: true,
-            //       physics: NeverScrollableScrollPhysics(),
-            //       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            //         crossAxisCount: 2,
-            //         mainAxisSpacing: 16,
-            //         crossAxisSpacing: 16,
-            //         childAspectRatio: 0.7,
-            //       ),
-            //       itemCount: filtered.length,
-            //       itemBuilder: (context, index) {
-            //         //
-            //         final doc = filtered[index];
-            //         final data = doc.data() as Map<String, dynamic>;
-            //         final product = {
-            //           ...data,
-            //           'id': doc.id,
-            //         };
-
-            //         Uint8List imageBytes = base64Decode(product['image']);
-            //         Color? productColor;
-            //         // try {
-            //         //   productColor = Color(
-            //         //       int.parse(product['color'].replaceAll("#", "0xFF")));
-            //         // } catch (_) {
-            //         //   productColor = Colors.grey;
-            //         // }
-            //         return GestureDetector(
-            //           onTap: () {
-            //             Get.to(() => ProductDetailsScreen(),
-            //                 arguments: product);
-            //           },
-            //           child: Container(
-            //             padding: const EdgeInsets.all(12),
-            //             decoration: BoxDecoration(
-            //               color: Colors.white,
-            //               borderRadius: BorderRadius.circular(12),
-            //               boxShadow: [
-            //                 BoxShadow(color: Colors.black12, blurRadius: 4)
-            //               ],
-            //             ),
-            //             child: Column(
-            //               crossAxisAlignment: CrossAxisAlignment.start,
-            //               children: [
-            //                 Expanded(
-            //                   child: Image.memory(
-            //                     imageBytes,
-            //                     fit: BoxFit.cover,
-            //                     height: 100,
-            //                     width: 150,
-            //                   ),
-            //                 ),
-            //                 const SizedBox(height: 8),
-            //                 Text(product["title"] ?? "",
-            //                     style: const TextStyle(
-            //                         fontWeight: FontWeight.w600)),
-            //                 //
-            //                 Text("₹${product["price"] ?? ""}"),
-
-            //                 const SizedBox(
-            //                   height: 4,
-            //                 ),
-            //                 Row(
-            //                   children: [
-            //                     Text("Size: ${product["size"] ?? ""}"),
-            //                     const Spacer(),
-            //                     Container(
-            //                       width: 14,
-            //                       height: 14,
-            //                       decoration: BoxDecoration(
-            //                           color: productColor,
-            //                           shape: BoxShape.circle),
-            //                     ),
-            //                   ],
-            //                 )
-            //               ],
-            //             ),
-            //           ),
-            //         );
-            //       },
-            //     );
-            //   },
-            //   //
-            // ),
           ],
         ),
       ),

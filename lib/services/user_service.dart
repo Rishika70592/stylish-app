@@ -12,7 +12,9 @@ class UserService {
         "Authorization": "Bearer $token",
       },
     );
-
+    print("Status Code: ${response.statusCode}");
+    print("Response Body: ${response.body}");
+    print("Token in controller: $token");
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     } else {

@@ -40,7 +40,7 @@ class ReviewController extends GetxController {
 
       await ReviewService.addReview(productId, name, comment, rating);
 
-      await fetchReviews(productId); // refresh
+      await fetchReviews(productId);
 
       Get.snackbar("Success", "Review added!");
     } catch (e) {

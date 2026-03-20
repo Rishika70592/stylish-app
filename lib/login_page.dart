@@ -43,43 +43,18 @@ class LoginController extends GetxController {
     return await FirebaseAuth.instance.signInWithCredential(credential);
   }
 
-  // void Login() async {
-  //   if (formkey.currentState!.validate()) {
-  //     try {
-  //       await _auth.signInWithEmailAndPassword(
-  //         email: emailController.text.trim(),
-  //         password: passwordController.text.trim(),
-  //       );
-
-  //       Get.snackbar("Login", "Logged in successfully",
-  //           snackPosition: SnackPosition.BOTTOM);
-  //       Get.off(() => HomePage());
-  //     } on FirebaseAuthException catch (e) {
-  //       print("FirebaseAuthException: ${e.code} - ${e.message}");
-  //       Get.snackbar("Login Failed", e.message ?? "Authentication failed",
-  //           snackPosition: SnackPosition.BOTTOM);
-  //     } catch (e) {
-  //       print("Unexpected error: $e");
-  //       Get.snackbar("Error", "An unexpected error occurred",
-  //           snackPosition: SnackPosition.BOTTOM);
-  //     }
-  //   }
-  // }
-
   void login() async {
     if (!formkey.currentState!.validate()) return;
 
     try {
-      // Call your updated API
       var response = await AuthService.loginUser(
         emailController.text.trim(),
         passwordController.text.trim(),
       );
 
-      print("Login Response: $response"); // DEBUG: See the backend response
+      print("Login Response: $response");
 
       if (response["success"] == true) {
-        // Save token locally
         SharedPreferences prefs = await SharedPreferences.getInstance();
         await prefs.setString("token", response["token"]);
 
@@ -89,10 +64,8 @@ class LoginController extends GetxController {
           snackPosition: SnackPosition.BOTTOM,
         );
 
-        // Navigate to Home
         Get.off(() => HomePage());
       } else {
-        // Show backend error message
         Get.snackbar(
           "Login Failed",
           response["message"] ?? "Unknown error",
@@ -100,7 +73,6 @@ class LoginController extends GetxController {
         );
       }
     } catch (e) {
-      // Catch any network or parsing errors
       Get.snackbar(
         "Error",
         e.toString(),
