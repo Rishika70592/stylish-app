@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:e_commerce_app/controller/wishlist_controller.dart';
 import 'package:e_commerce_app/product_detail.dart';
+import 'package:firebase_in_app_messaging/firebase_in_app_messaging.dart';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -49,6 +50,8 @@ class WishlistScreen extends StatelessWidget {
                 trailing: IconButton(
                   icon: const Icon(Icons.delete, color: Colors.red),
                   onPressed: () {
+                    FirebaseInAppMessaging.instance
+                        .triggerEvent("add_to_wishlist");
                     wishlistController
                         .removeFromWishlist(item["wishlistItemId"]);
                   },

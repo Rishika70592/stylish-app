@@ -14,10 +14,21 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'dart:ui';
+
+import 'package:upgrader/upgrader.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+
+  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
 
   Get.put(CartController());
   Get.put(WishlistController());
@@ -39,6 +50,16 @@ class Ecommerce extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme:
           ThemeData(scaffoldBackgroundColor: Colors.white, useMaterial3: true),
+      builder: (context, child) {
+        return UpgradeAlert(
+          upgrader: Upgrader(
+            debugDisplayAlways: false,
+            debugLogging: true,
+            //canDismissDialog: false,
+          ),
+          child: child ?? SizedBox(),
+        );
+      },
       home: Obx(() {
         if (authController.user == null &&
             FirebaseAuth.instance.currentUser == null) {
