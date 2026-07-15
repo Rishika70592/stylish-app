@@ -41,14 +41,14 @@ class CartScreen extends StatelessWidget {
                             : Uint8List.fromList(
                                 const Base64Decoder().convert(item['image'])),
                         width: 60),
-                    title: Text(item['title']),
+                    title: Text(item['name']),
                     subtitle: Text("₹${item['price']} x 1"),
                     trailing: Column(
                       children: [
                         IconButton(
                             icon: const Icon(Icons.delete, color: Colors.red),
                             onPressed: () {
-                              cartController.removeFromCart(item);
+                              cartController.removeFromCart(item["cartItemId"]);
                               ;
                             }),
                       ],
@@ -67,7 +67,8 @@ class CartScreen extends StatelessWidget {
                           style: TextStyle(
                               fontSize: 18, fontWeight: FontWeight.bold)),
                       const Spacer(),
-                      Text("₹${cartController.totalPrice.toStringAsFixed(2)}",
+                      Text(
+                          "₹${cartController.totalAmount.value.toStringAsFixed(2)}",
                           style: const TextStyle(
                               fontSize: 18, fontWeight: FontWeight.bold)),
                     ],

@@ -1,5 +1,5 @@
-import 'dart:convert';
-import 'dart:typed_data';
+// import 'dart:convert';
+// import 'dart:typed_data';
 
 import 'package:e_commerce_app/controller/wishlist_controller.dart';
 import 'package:e_commerce_app/product_detail.dart';
@@ -32,20 +32,23 @@ class WishlistScreen extends StatelessWidget {
             return Card(
               margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               child: ListTile(
-                leading: Image.memory(
-                    item["image"] is Uint8List
-                        ? item['image']
-                        : Uint8List.fromList(
-                            const Base64Decoder().convert(item['image']),
-                          ),
-                    width: 50,
-                    fit: BoxFit.cover),
-                title: Text(item["title"]),
+                // leading: Image.memory(
+                //     item["image"] is Uint8List
+                //         ? item['image']
+                //         : Uint8List.fromList(
+                //             const Base64Decoder().convert(item['image']),
+                //           ),
+                //     width: 50,
+                //     fit: BoxFit.cover),
+                leading: const Icon(Icons.favorite,
+                    size: 40, color: Colors.pinkAccent),
+                title: Text(item["name"]),
                 subtitle: Text("₹${item["price"]}"),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete, color: Colors.red),
                   onPressed: () {
-                    wishlistController.removeFromWishlist(item["title"]);
+                    wishlistController
+                        .removeFromWishlist(item["wishlistItemId"]);
                   },
                 ),
                 onTap: () {
