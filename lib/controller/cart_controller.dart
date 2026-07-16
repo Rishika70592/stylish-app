@@ -24,7 +24,7 @@ class CartController extends GetxController {
     }
   }
 
-  Future<void> fetchCartFromFirebase() async {
+  Future<void> fetchCartFromFirebase(dynamic firestore, dynamic userId) async {
     final snapshot = await firestore
         .collection('carts')
         .doc(userId)
@@ -43,4 +43,6 @@ class CartController extends GetxController {
       print("Remove cart error: $e");
     }
   }
+
+  void addToCart(Map<String, dynamic> productToAdd) {}
 }

@@ -1,9 +1,11 @@
 import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:e_commerce_app/controller/cart_controller.dart';
 import 'package:e_commerce_app/controller/review_controller.dart';
 import 'package:e_commerce_app/controller/wishlist_controller.dart';
 import 'package:e_commerce_app/review_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:flutter/material.dart';
 
@@ -59,8 +61,11 @@ class ProductDetailsScreen extends StatelessWidget {
                 if (isWished) {
                   wishlistController.removeFromWishlist(title);
                 } else {
-                  wishlistController.addToWishlist(product);
-
+                  wishlistController.addToWishlist(
+                    product,
+                    FirebaseFirestore.instance,
+                    FirebaseAuth.instance.currentUser!.uid,
+                  );
                   Get.snackbar("Wishlist", "$title added to wishlist!");
                 }
               },

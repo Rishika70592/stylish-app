@@ -22,7 +22,8 @@ class WishlistController extends GetxController {
     }
   }
 
-  Future<void> addToWishlist(Map<String, dynamic> product) async {
+  Future<void> addToWishlist(
+      Map<String, dynamic> product, dynamic firestore, dynamic userId) async {
     if (!isInWishlist(product['title'])) {
       wishlist.add(product);
       try {

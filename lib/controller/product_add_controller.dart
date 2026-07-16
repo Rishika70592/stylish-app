@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../services/product_services.dart';
@@ -19,7 +21,7 @@ class ProductController extends GetxController {
   final descriptionController = TextEditingController();
   final selectcategory = ''.obs;
   var base64Image = ''.obs;
-  var imageFile = Rx<File?>(null);
+  //var imageFile = Rx<File?>(null);
 
   final picker = ImagePicker();
 
