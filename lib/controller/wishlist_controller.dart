@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_in_app_messaging/firebase_in_app_messaging.dart';
 import 'package:get/get.dart';
 import '../services/wishlist_services.dart';
 
@@ -32,6 +33,8 @@ class WishlistController extends GetxController {
             .doc(userId)
             .collection('items')
             .add(product);
+        await FirebaseInAppMessaging.instance
+            .triggerEvent("product added to cart");
       } catch (e) {
         print("Error adding to wishlist in Firestore: $e");
       }

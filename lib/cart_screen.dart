@@ -25,7 +25,7 @@ class CartScreen extends StatelessWidget {
       ),
       body: Obx(() {
         if (cartController.cartItems.isEmpty) {
-          return const Center(child: Text("Your cart is empty 😕"));
+          return const Center(child: Text("Your cart is empty "));
         }
 
         return Column(

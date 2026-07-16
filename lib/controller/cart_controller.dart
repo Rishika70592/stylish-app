@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_in_app_messaging/firebase_in_app_messaging.dart';
 import 'package:get/get.dart';
 import '../services/cart_services.dart';
 
@@ -11,6 +12,24 @@ class CartController extends GetxController {
   void onInit() {
     super.onInit();
     fetchCart();
+  }
+
+  Future<void> addToCart(Map<String, dynamic> productToAdd) async {
+    try {
+      cartItems.add(productToAdd);
+
+      totalAmount.value = cartItems.fold(
+        0,
+        (sum, item) => sum + (double.tryParse(item['price'].toString()) ?? 0),
+      );
+
+      await FirebaseInAppMessaging.instance
+          .triggerEvent("product added to cart");
+
+      print("Product added to cart");
+    } catch (e) {
+      print("Add cart error: $e");
+    }
   }
 
   Future fetchCart() async {
@@ -43,6 +62,4 @@ class CartController extends GetxController {
       print("Remove cart error: $e");
     }
   }
-
-  void addToCart(Map<String, dynamic> productToAdd) {}
 }
