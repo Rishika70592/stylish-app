@@ -1,82 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import '../controller/address_controller.dart';
 
-import 'account_screen.dart';
-
-class AddAddressScreen extends StatefulWidget {
-  final List<String> addresses;
-
-  AddAddressScreen({required this.addresses});
-
-  @override
-  _AddAddressScreenState createState() => _AddAddressScreenState();
-}
-
-class _AddAddressScreenState extends State<AddAddressScreen> {
-  late List<String> addresses;
-  final TextEditingController addressController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    addresses = List.from(widget.addresses);
-  }
-
-  Future<void> _addAddress() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    final newAddress = addressController.text.trim();
-
-    if (uid == null || newAddress.isEmpty) {
-      Get.snackbar("Error", "Please enter a valid address");
-      return;
-    }
-
-    try {
-      final userDoc = FirebaseFirestore.instance.collection('users').doc(uid);
-
-      await userDoc.set({
-        "addresses": FieldValue.arrayUnion([newAddress])
-      }, SetOptions(merge: true));
-
-      setState(() {
-        addresses.add(newAddress);
-      });
-      addressController.clear();
-
-      Get.find<AccountScreenController>().fetchAddresses();
-
-      Get.snackbar("Success", "Address added successfully");
-    } catch (e) {
-      Get.snackbar("Error", "Failed to add address: $e");
-    }
-  }
-
-  Future<void> _deleteAddress(int index) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return;
-
-    final addressToRemove = addresses[index];
-
-    try {
-      final userDoc = FirebaseFirestore.instance.collection('users').doc(uid);
-
-      await userDoc.update({
-        'addresses': FieldValue.arrayRemove([addressToRemove])
-      });
-
-      setState(() {
-        addresses.removeAt(index);
-      });
-
-      Get.find<AccountScreenController>().fetchAddresses();
-
-      Get.snackbar("Success", "Address removed");
-    } catch (e) {
-      Get.snackbar("Error", "Failed to remove address: $e");
-    }
-  }
+class AddAddressScreen extends StatelessWidget {
+  final AddressController controller = Get.put(AddressController());
 
   @override
   Widget build(BuildContext context) {
@@ -86,61 +13,114 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
         backgroundColor: Color.fromARGB(255, 237, 47, 110),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            TextField(
-              controller: addressController,
-              decoration: InputDecoration(
-                labelText: "Enter new address",
-                border: OutlineInputBorder(),
-              ),
-              maxLines: 2,
-            ),
-            SizedBox(height: 10),
-            ElevatedButton.icon(
-              onPressed: _addAddress,
-              icon: Icon(Icons.save),
-              label: Text("Save Address"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.pinkAccent,
-                foregroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(vertical: 14),
-                minimumSize: Size(double.infinity, 40),
+            Form(
+              key: controller.formKey,
+              child: Column(
+                children: [
+                  TextFormField(
+                    controller: controller.nameController,
+                    decoration: InputDecoration(labelText: 'Name'),
+                    validator: (val) =>
+                        val == null || val.isEmpty ? 'Enter name' : null,
+                  ),
+                  SizedBox(height: 8),
+                  TextFormField(
+                    controller: controller.streetController,
+                    decoration: InputDecoration(labelText: 'Street'),
+                    validator: (val) =>
+                        val == null || val.isEmpty ? 'Enter street' : null,
+                  ),
+                  SizedBox(height: 8),
+                  TextFormField(
+                    controller: controller.cityController,
+                    decoration: InputDecoration(labelText: 'City'),
+                    validator: (val) =>
+                        val == null || val.isEmpty ? 'Enter city' : null,
+                  ),
+                  SizedBox(height: 8),
+                  TextFormField(
+                    controller: controller.stateController,
+                    decoration: InputDecoration(labelText: 'State'),
+                    validator: (val) =>
+                        val == null || val.isEmpty ? 'Enter state' : null,
+                  ),
+                  SizedBox(height: 8),
+                  TextFormField(
+                    controller: controller.pincodeController,
+                    decoration: InputDecoration(labelText: 'Pincode'),
+                    keyboardType: TextInputType.number,
+                    validator: (val) =>
+                        val == null || val.isEmpty ? 'Enter pincode' : null,
+                  ),
+                  SizedBox(height: 8),
+                  TextFormField(
+                    controller: controller.phoneController,
+                    decoration: InputDecoration(labelText: 'Phone'),
+                    keyboardType: TextInputType.phone,
+                    validator: (val) =>
+                        val == null || val.isEmpty ? 'Enter phone' : null,
+                  ),
+                  SizedBox(height: 16),
+                  Obx(
+                    () => SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: controller.isLoading.value
+                            ? null
+                            : controller.addAddress,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.pinkAccent,
+                        ),
+                        child: controller.isLoading.value
+                            ? CircularProgressIndicator(
+                                color: Colors.white,
+                              )
+                            : Text("Save Address"),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             SizedBox(height: 20),
+
+            // List
             Expanded(
-              child: addresses.isEmpty
-                  ? Center(child: Text("No addresses available."))
-                  : ListView.separated(
-                      itemCount: addresses.length,
-                      separatorBuilder: (_, __) => Divider(),
-                      itemBuilder: (context, index) {
-                        final address = addresses[index];
-                        return ListTile(
-                          leading: Icon(Icons.location_on, color: Colors.pink),
-                          title: Text(address),
-                          trailing: IconButton(
-                            icon: Icon(Icons.delete, color: Colors.redAccent),
-                            onPressed: () {
-                              Get.defaultDialog(
-                                title: "Delete Address",
-                                middleText:
-                                    "Are you sure you want to delete this address?",
-                                textConfirm: "Yes",
-                                textCancel: "No",
-                                onConfirm: () {
-                                  _deleteAddress(index);
-                                  Get.back();
+              child: Obx(
+                () => controller.isLoading.value && controller.addresses.isEmpty
+                    ? Center(child: CircularProgressIndicator())
+                    : Expanded(
+                        child: controller.addresses.isEmpty
+                            ? Center(child: Text("No addresses available."))
+                            : ListView.separated(
+                                itemCount: controller.addresses.length,
+                                separatorBuilder: (_, __) => Divider(),
+                                itemBuilder: (context, index) {
+                                  final addr = controller.addresses[index];
+                                  return ListTile(
+                                    leading: Icon(Icons.location_on,
+                                        color: Colors.pink),
+                                    title: Text(
+                                        "${addr['street']}, ${addr['city']}, ${addr['state']}"),
+                                    subtitle: Text(
+                                        "${addr['name']} - ${addr['phone']}"),
+                                    trailing: IconButton(
+                                      icon:
+                                          Icon(Icons.delete, color: Colors.red),
+                                      onPressed: () async {
+                                        // Deleting not implemented in service yet
+                                        Get.snackbar("Info",
+                                            "Deletion requires backend API support");
+                                      },
+                                    ),
+                                  );
                                 },
-                                onCancel: () {},
-                              );
-                            },
-                          ),
-                        );
-                      },
-                    ),
+                              ),
+                      ),
+              ),
             ),
           ],
         ),

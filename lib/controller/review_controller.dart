@@ -1,84 +1,52 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
+import '../services/review_services.dart';
 
 class ReviewController extends GetxController {
-  final RxList<Map<String, dynamic>> reviews = <Map<String, dynamic>>[].obs;
-
-  final RxDouble averageRating = 0.0.obs;
+  var reviews = [].obs;
+  var averageRating = 0.0.obs;
+  var isLoading = false.obs;
 
   Future<void> fetchReviews(String productId) async {
-    final snapshot = await FirebaseFirestore.instance
-        .collection('products')
-        .doc(productId)
-        .collection('reviews')
-        .get();
+    try {
+      isLoading.value = true;
 
-    reviews.value = snapshot.docs.map((doc) => doc.data()).toList();
+      final data = await ReviewService.getReviews(productId);
+
+      averageRating.value = (data['averageRating'] ?? 0).toDouble();
+
+      reviews.value = (data['reviews'] as List).map((r) {
+        return {
+          "user": r['userName'],
+          "comment": r['comment'],
+          "rating": r['rating'],
+          "date": r['createdAt'],
+        };
+      }).toList();
+    } catch (e) {
+      Get.snackbar("Error", e.toString());
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   Future<void> addReview(
-      String productId, String user, String comment, int rating) async {
-    final review = {
-      'user': user,
-      'comment': comment,
-      'rating': rating,
-    };
-
+    String productId,
+    String name,
+    String comment,
+    int rating,
+  ) async {
     try {
-      await FirebaseFirestore.instance
-          .collection('products')
-          .doc(productId)
-          .collection('reviews')
-          .add(review);
-      print("Review added.");
+      isLoading.value = true;
+
+      await ReviewService.addReview(productId, name, comment, rating);
+
+      await fetchReviews(productId);
+
+      Get.snackbar("Success", "Review added!");
     } catch (e) {
-      print("🔥 Error adding review: $e");
-    }
-
-    reviews.add(review);
-    await updateAverageRating(productId);
-  }
-
-  Future<void> updateAverageRating(String productId) async {
-    try {
-      final reviewSnapshot = await FirebaseFirestore.instance
-          .collection('products')
-          .doc(productId)
-          .collection('reviews')
-          .get();
-
-      if (reviewSnapshot.docs.isEmpty) {
-        await FirebaseFirestore.instance
-            .collection('products')
-            .doc(productId)
-            .update({'rating': 0});
-        return;
-      }
-
-      int totalRating = 0;
-      int validRatingsCount = 0;
-
-      for (var doc in reviewSnapshot.docs) {
-        final rating = doc.data()['rating'];
-        if (rating is int) {
-          totalRating += rating;
-          validRatingsCount++;
-        } else if (rating is double) {
-          totalRating += rating.round();
-          validRatingsCount++;
-        }
-      }
-
-      if (validRatingsCount == 0) return;
-
-      final averageRating = totalRating / validRatingsCount;
-
-      await FirebaseFirestore.instance
-          .collection('products')
-          .doc(productId)
-          .update({'rating': averageRating.round()});
-    } catch (e) {
-      print("Error updating average rating: $e");
+      Get.snackbar("Error", e.toString());
+    } finally {
+      isLoading.value = false;
     }
   }
 }

@@ -1,8 +1,8 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:e_commerce_app/checkout_screen.dart';
 import 'package:e_commerce_app/controller/cart_controller.dart';
+import 'package:firebase_in_app_messaging/firebase_in_app_messaging.dart';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -41,14 +41,14 @@ class CartScreen extends StatelessWidget {
                             : Uint8List.fromList(
                                 const Base64Decoder().convert(item['image'])),
                         width: 60),
-                    title: Text(item['name']),
+                    title: Text(item['title']),
                     subtitle: Text("₹${item['price']} x 1"),
                     trailing: Column(
                       children: [
                         IconButton(
                             icon: const Icon(Icons.delete, color: Colors.red),
                             onPressed: () {
-                              cartController.removeFromCart(item["cartItemId"]);
+                              cartController.removeFromCart(item);
                               ;
                             }),
                       ],
@@ -96,6 +96,34 @@ class CartScreen extends StatelessWidget {
           ],
         );
       }),
+    );
+  }
+}
+
+Widget buildProductImage(String image) {
+  if (image.startsWith("data:image")) {
+    // Base64 image
+    final base64Str = image.split(',')[1];
+    final bytes = base64Decode(base64Str);
+    return Image.memory(
+      bytes,
+      height: 60,
+      width: double.infinity,
+      fit: BoxFit.cover,
+    );
+  } else {
+    return Image.network(
+      "https://stylish-api-89my.onrender.com/uploads/$image",
+      height: 60,
+      width: double.infinity,
+      fit: BoxFit.cover,
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+        return const Center(child: CircularProgressIndicator());
+      },
+      errorBuilder: (context, error, stackTrace) {
+        return const Icon(Icons.image_not_supported, size: 100);
+      },
     );
   }
 }

@@ -147,9 +147,7 @@ class AccountScreen extends StatelessWidget {
               trailing: IconButton(
                 icon: Icon(Icons.chevron_right),
                 onPressed: () async {
-                  await Get.to(() => AddAddressScreen(
-                        addresses: controller.addresses,
-                      ));
+                  await Get.to(() => AddAddressScreen());
                   await controller.fetchAddresses();
                 },
               ),

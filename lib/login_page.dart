@@ -43,50 +43,41 @@ class LoginController extends GetxController {
     return await FirebaseAuth.instance.signInWithCredential(credential);
   }
 
-  // void Login() async {
-  //   if (formkey.currentState!.validate()) {
-  //     try {
-  //       await _auth.signInWithEmailAndPassword(
-  //         email: emailController.text.trim(),
-  //         password: passwordController.text.trim(),
-  //       );
-
-  //       Get.snackbar("Login", "Logged in successfully",
-  //           snackPosition: SnackPosition.BOTTOM);
-  //       Get.off(() => HomePage());
-  //     } on FirebaseAuthException catch (e) {
-  //       print("FirebaseAuthException: ${e.code} - ${e.message}");
-  //       Get.snackbar("Login Failed", e.message ?? "Authentication failed",
-  //           snackPosition: SnackPosition.BOTTOM);
-  //     } catch (e) {
-  //       print("Unexpected error: $e");
-  //       Get.snackbar("Error", "An unexpected error occurred",
-  //           snackPosition: SnackPosition.BOTTOM);
-  //     }
-  //   }
-  // }
-
   void login() async {
-    if (formkey.currentState!.validate()) {
-      try {
-        var response = await AuthService.loginUser(
-          emailController.text.trim(),
-          passwordController.text.trim(),
+    if (!formkey.currentState!.validate()) return;
+
+    try {
+      var response = await AuthService.loginUser(
+        emailController.text.trim(),
+        passwordController.text.trim(),
+      );
+
+      print("Login Response: $response");
+
+      if (response["success"] == true) {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setString("token", response["token"]);
+
+        Get.snackbar(
+          "Login",
+          "Logged in successfully",
+          snackPosition: SnackPosition.BOTTOM,
         );
 
-        if (response["success"] == true) {
-          SharedPreferences prefs = await SharedPreferences.getInstance();
-          await prefs.setString("token", response["token"]);
-
-          Get.snackbar("Login", "Logged in successfully");
-
-          Get.off(() => HomePage());
-        } else {
-          Get.snackbar("Login Failed", response["message"]);
-        }
-      } catch (e) {
-        Get.snackbar("Error", e.toString());
+        Get.off(() => HomePage());
+      } else {
+        Get.snackbar(
+          "Login Failed",
+          response["message"] ?? "Unknown error",
+          snackPosition: SnackPosition.BOTTOM,
+        );
       }
+    } catch (e) {
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+      );
     }
   }
 

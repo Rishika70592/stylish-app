@@ -11,7 +11,7 @@ class EditProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    controller.initialize(userData);
+    controller.initialize(userData, userData['token']);
 
     return Scaffold(
       appBar: AppBar(
@@ -22,55 +22,16 @@ class EditProfileScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: ListView(
           children: [
-            Obx(() => TextField(
-                  decoration: const InputDecoration(labelText: 'Full Name'),
-                  onChanged: (v) => controller.name.value = v,
-                  controller: TextEditingController(text: controller.name.value)
-                    ..selection = TextSelection.collapsed(
-                        offset: controller.name.value.length),
-                )),
+            TextField(
+              controller: controller.nameController,
+              decoration: const InputDecoration(labelText: 'Full Name'),
+            ),
             const SizedBox(height: 10),
-            Obx(() => TextField(
-                  decoration: const InputDecoration(labelText: 'Phone Number'),
-                  keyboardType: TextInputType.phone,
-                  onChanged: (v) => controller.phone.value = v,
-                  controller:
-                      TextEditingController(text: controller.phone.value)
-                        ..selection = TextSelection.collapsed(
-                            offset: controller.phone.value.length),
-                )),
-            const SizedBox(height: 20),
-            const Text("Saved Addresses",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            Obx(() {
-              if (controller.addresses.isEmpty) {
-                return const Text("No addresses added.");
-              }
-              return Column(
-                children: controller.addresses
-                    .map((addr) => ListTile(
-                          title: Text(addr),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.edit),
-                                onPressed: () {
-                                  controller.newAddressController.text = addr;
-                                  controller.removeAddress(addr);
-                                },
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.delete_outline,
-                                    color: Colors.red),
-                                onPressed: () => controller.removeAddress(addr),
-                              )
-                            ],
-                          ),
-                        ))
-                    .toList(),
-              );
-            }),
+            TextField(
+              controller: controller.phoneController,
+              decoration: const InputDecoration(labelText: 'Phone Number'),
+              keyboardType: TextInputType.phone,
+            ),
             const SizedBox(height: 30),
             Obx(() => ElevatedButton(
                   onPressed:

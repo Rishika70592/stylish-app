@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class AuthService {
-  static const String baseUrl = "https://stylish-api-89my.onrender.com/v1";
+  static const String baseUrl = "https://stylish-api-89my.onrender.com/v1/auth";
 
   // REGISTER
   static Future register(String name, String username, String email,

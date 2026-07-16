@@ -35,34 +35,15 @@ class AccountController extends GetxController {
     isPasswordHidden.value = !isPasswordHidden.value;
   }
 
-  // void createAccount() async {
-  //   //
-  //   if (formkey2.currentState!.validate()) {
-  //     UserCredential userCredential =
-  //         await _auth.createUserWithEmailAndPassword(
-  //       email: emailController.text.trim(),
-  //       password: passwordController.text.trim(),
-  //     );
-  //     await _firestore.collection("users").doc(userCredential.user!.uid).set({
-  //       'name': nameController.text.trim(),
-  //       'email': emailController.text.trim(),
-  //       'phone': phonenumberController.text.trim(),
-  //       'uid': userCredential.user!.uid,
-  //     });
-
-  //     Get.snackbar("Account", "Account Created Successfully",
-  //         snackPosition: SnackPosition.BOTTOM);
-  //     Get.to(() => ConfirmPage());
-  //   }
-  // }
+  
   void createAccount() async {
     if (formkey2.currentState!.validate()) {
       var response = await AuthService.register(
-          nameController.text.trim(),
-          emailController.text.trim(),
-          passwordController.text.trim(),
-          phonenumberController.text.trim(),
-          usernameController.text.trim());
+          nameController.text.trim(), 
+          usernameController.text.trim(), 
+          emailController.text.trim(), 
+          passwordController.text.trim(), 
+          phonenumberController.text.trim());
 
       if (response["success"] == true) {
         Get.snackbar(

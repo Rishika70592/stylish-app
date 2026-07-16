@@ -1,42 +1,49 @@
 import 'dart:convert';
-import 'dart:typed_data';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:e_commerce_app/product_detail.dart';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../services/product_services.dart';
+import 'product_detail.dart';
 
 class SearchPage extends StatefulWidget {
+  const SearchPage({super.key});
+
   @override
   State<SearchPage> createState() => _SearchPageState();
 }
 
 class _SearchPageState extends State<SearchPage> {
   TextEditingController searchController = TextEditingController();
-  List<DocumentSnapshot> searchResults = [];
+  List<dynamic> allProducts = [];
+  List<dynamic> searchResults = [];
   bool isLoading = false;
 
-  void performSearch(String query) async {
-    setState(() {
-      isLoading = true;
-    });
+  @override
+  void initState() {
+    super.initState();
+    fetchProducts();
+  }
 
-    String lowercaseQuery = query.toLowerCase();
+  Future<void> fetchProducts() async {
+    setState(() => isLoading = true);
+    try {
+      allProducts = await ProductService.getProducts();
+      searchResults = allProducts;
+    } catch (e) {
+      Get.snackbar("Error", "Failed to fetch products");
+    } finally {
+      setState(() => isLoading = false);
+    }
+  }
 
-    QuerySnapshot snapshot =
-        await FirebaseFirestore.instance.collection('products').get();
-
-    List<DocumentSnapshot> allProducts = snapshot.docs;
-
-    List<DocumentSnapshot> filtered = allProducts.where((doc) {
-      final data = doc.data() as Map<String, dynamic>;
-      final title = (data['title'] ?? '').toString().toLowerCase();
-      return title.contains(lowercaseQuery);
+  void performSearch(String query) {
+    final lowerQuery = query.toLowerCase();
+    final filtered = allProducts.where((p) {
+      final title = (p['name'] ?? '').toString().toLowerCase();
+      return title.contains(lowerQuery);
     }).toList();
 
-    setState(() {
-      searchResults = filtered;
-      isLoading = false;
-    });
+    setState(() => searchResults = filtered);
   }
 
   @override
@@ -51,9 +58,7 @@ class _SearchPageState extends State<SearchPage> {
       appBar: AppBar(
         title: TextField(
           controller: searchController,
-          onChanged: (value) {
-            performSearch(value);
-          },
+          onChanged: performSearch,
           decoration: InputDecoration(
             hintText: "Search products...",
             prefixIcon: Icon(Icons.search),
@@ -65,31 +70,34 @@ class _SearchPageState extends State<SearchPage> {
           ),
         ),
         backgroundColor: Colors.white,
-        iconTheme: IconThemeData(color: Colors.black),
+        iconTheme: const IconThemeData(color: Colors.black),
       ),
       body: isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : searchResults.isEmpty
               ? Center(child: Text("No matching products found"))
               : Padding(
                   padding: const EdgeInsets.all(12.0),
                   child: GridView.builder(
                     itemCount: searchResults.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       mainAxisSpacing: 16,
                       crossAxisSpacing: 16,
                       childAspectRatio: 0.7,
                     ),
                     itemBuilder: (context, index) {
-                      final product =
-                          searchResults[index].data() as Map<String, dynamic>;
-                      Uint8List imageBytes =
-                          base64Decode(product['image'] ?? '');
+                      final product = searchResults[index];
+                      // final imageUrl =
+                      //     "https://stylish-api-89my.onrender.com/uploads/${product['image']}";
+
                       Color productColor;
                       try {
-                        productColor = Color(int.parse(
-                            product['color'].replaceAll("#", "0xFF")));
+                        productColor = product['color'] != null
+                            ? Color(int.parse(
+                                product['color'].replaceAll("#", "0xFF")))
+                            : Colors.grey;
                       } catch (_) {
                         productColor = Colors.grey;
                       }
@@ -111,24 +119,25 @@ class _SearchPageState extends State<SearchPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: Image.memory(
-                                  imageBytes,
-                                  fit: BoxFit.cover,
-                                  height: 100,
-                                  width: 150,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(product["title"] ?? "",
+                              buildProductImage(product['image'] ?? ''),
+
+                              // Expanded(
+                              //   child: Image.network(
+                              //     imageUrl,
+                              //     fit: BoxFit.cover,
+                              //     width: double.infinity,
+                              //   ),
+                              // ),
+                              // const SizedBox(height: 8),
+                              Text(product["name"] ?? "",
                                   style: const TextStyle(
                                       fontWeight: FontWeight.w600)),
                               Text("₹${product["price"] ?? ""}"),
-                              const SizedBox(height: 4),
+                              SizedBox(height: 2),
                               Row(
                                 children: [
                                   Text("Size: ${product["size"] ?? ""}"),
-                                  Spacer(),
+                                  const Spacer(),
                                   Container(
                                     width: 14,
                                     height: 14,
@@ -146,6 +155,31 @@ class _SearchPageState extends State<SearchPage> {
                     },
                   ),
                 ),
+    );
+  }
+}
+
+Widget buildProductImage(String image) {
+  if (image.startsWith("data:image")) {
+    // Base64 image
+    final base64Str = image.split(',')[1];
+    final bytes = base64Decode(base64Str);
+    return Image.memory(
+      bytes,
+      fit: BoxFit.cover,
+    );
+  } else {
+    // URL image
+    return Image.network(
+      "https://stylish-api-89my.onrender.com/uploads/$image",
+      fit: BoxFit.cover,
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+        return const Center(child: CircularProgressIndicator());
+      },
+      errorBuilder: (context, error, stackTrace) {
+        return const Icon(Icons.image_not_supported);
+      },
     );
   }
 }

@@ -1,8 +1,9 @@
-// import 'dart:convert';
-// import 'dart:typed_data';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:e_commerce_app/controller/wishlist_controller.dart';
 import 'package:e_commerce_app/product_detail.dart';
+import 'package:firebase_in_app_messaging/firebase_in_app_messaging.dart';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -47,8 +48,7 @@ class WishlistScreen extends StatelessWidget {
                 trailing: IconButton(
                   icon: const Icon(Icons.delete, color: Colors.red),
                   onPressed: () {
-                    wishlistController
-                        .removeFromWishlist(item["wishlistItemId"]);
+                    wishlistController.removeFromWishlist(item["title"]);
                   },
                 ),
                 onTap: () {
@@ -59,6 +59,35 @@ class WishlistScreen extends StatelessWidget {
           },
         );
       }),
+    );
+  }
+}
+
+Widget buildProductImage(String image) {
+  if (image.startsWith("data:image")) {
+    // Base64 image
+    final base64Str = image.split(',')[1];
+    final bytes = base64Decode(base64Str);
+    return Image.memory(
+      bytes,
+      height: 450,
+      width: double.infinity,
+      fit: BoxFit.cover,
+    );
+  } else {
+    // URL image
+    return Image.network(
+      "https://stylish-api-89my.onrender.com/uploads/$image",
+      height: 450,
+      width: double.infinity,
+      fit: BoxFit.cover,
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+        return const Center(child: CircularProgressIndicator());
+      },
+      errorBuilder: (context, error, stackTrace) {
+        return const Icon(Icons.image_not_supported, size: 100);
+      },
     );
   }
 }
