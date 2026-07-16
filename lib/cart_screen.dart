@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:e_commerce_app/checkout_screen.dart';
 import 'package:e_commerce_app/controller/cart_controller.dart';
-import 'package:firebase_in_app_messaging/firebase_in_app_messaging.dart';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

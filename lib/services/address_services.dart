@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AddressService {
-  static const String baseUrl = "https://stylish-api-89my.onrender.com/v1";
+  static const String baseUrl = "http://15.135.213.170:5000/v1";
 
   static Future addAddress(String name, String street, String city,
       String state, String pincode, String phone) async {

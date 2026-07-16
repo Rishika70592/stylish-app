@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class UserService {
-  static const String baseUrl = "https://stylish-api-89my.onrender.com/v1";
+  static const String baseUrl = "http://15.135.213.170:5000/v1/products";
 
   static Future<Map<String, dynamic>> getProfile(String token) async {
     final response = await http.get(

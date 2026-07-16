@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 
 class ReviewService {
   static const String baseUrl =
-      "https://stylish-api-89my.onrender.com/v1/reviews";
+      "http://15.135.213.170:5000/v1/products/reviews";
 
   static Future<Map<String, dynamic>> getReviews(String productId) async {
     try {
