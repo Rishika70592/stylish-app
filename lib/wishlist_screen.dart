@@ -1,9 +1,7 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:e_commerce_app/controller/wishlist_controller.dart';
 import 'package:e_commerce_app/product_detail.dart';
-import 'package:firebase_in_app_messaging/firebase_in_app_messaging.dart';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
